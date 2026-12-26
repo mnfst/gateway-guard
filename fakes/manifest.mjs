@@ -7,6 +7,7 @@ const PRICES = [
   ['openai/gpt-4o', 'OpenAI: GPT-4o', 2.5, 10],
   ['openai/gpt-4o-mini', 'OpenAI: GPT-4o mini', 0.15, 0.6],
   ['anthropic/claude-sonnet-4.5', 'Anthropic: Claude Sonnet 4.5', 3, 15],
+  ['anthropic/claude-sonnet-5.5', 'Anthropic: Claude Sonnet 5.5', 3, 15],
   ['deepseek/deepseek-chat', 'DeepSeek: DeepSeek Chat', 0.3, 1.1],
 ];
 

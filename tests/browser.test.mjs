@@ -77,7 +77,12 @@ describe('A new user, in a real browser', () => {
       await page.goto('/keys/my-app/routing');
       const pick = /(add|select|choose|change|pick).*model/i;
       await page.getByRole('button', { name: pick }).first().click();
+      const anotherModel = dialog()
+        .getByText(/gpt-4\.1/i)
+        .first();
+      await anotherModel.waitFor();
       await page.getByPlaceholder(/search models/i).fill('4o mini');
+      await anotherModel.waitFor({ state: 'hidden' });
       await dialog()
         .getByText(/gpt-4o mini/i)
         .first()

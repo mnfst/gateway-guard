@@ -1,10 +1,17 @@
 // A node:test reporter: one short page that says which key features work.
+import { inspect } from 'node:util';
 
 /** "Exact cost: 1,000 tokens…" becomes "**Exact cost:** 1,000 tokens…". */
 const title = ({ name }) => name.replace(/^([^:]+:)/, '**$1**');
 
-const reason = ({ details }) =>
-  (details.error.cause?.message || details.error.message).split('\n')[0].replaceAll('`', "'");
+/** Why a test failed, on one line. */
+function reason({ details }) {
+  const error = details.error.cause?.message ? details.error.cause : details.error;
+  const text = error.generatedMessage
+    ? `got ${inspect(error.actual)}, expected ${inspect(error.expected)}`
+    : error.message;
+  return text.replaceAll('`', "'").replace(/\s+/g, ' ').slice(0, 300);
+}
 
 export default async function* report(events) {
   const working = [];

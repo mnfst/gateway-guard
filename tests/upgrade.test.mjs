@@ -32,10 +32,12 @@ test('Upgrade from an earlier release: login, keys, providers, fallbacks, budget
   assert.match((await sameKey.ask(OPENAI_DOWN)).reply, /^pong from anthropic/);
 
   const [rule] = await after.api('GET', `/notifications?agent_name=${key.name}`);
+  assert.ok(rule, 'the budget is gone');
   assert.equal(Number(rule.threshold), budget.threshold);
   assert.equal(rule.action, 'block');
 
   const history = await sameKey.log(3);
   const sameRequest = history.find(({ id }) => id === oldRequest.id);
+  assert.ok(sameRequest, 'the old request is gone');
   assert.equal(Number(sameRequest.cost), 0.0075);
 });

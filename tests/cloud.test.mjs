@@ -44,8 +44,7 @@ function paidSubscription(customer) {
 
 test('Cloud subscription: requests are refused without one, work after paying, and are refused again after cancelling', async () => {
   const gateway = new Gateway(await boot('cloud', { image: process.env.IMAGE, cloud: true }));
-  const customer = { name: 'Customer', email: 'customer@example.com', password: 'my-password-1' };
-  const account = await gateway.signUp(customer);
+  const account = await gateway.signUp('customer');
   const key = await account.firstKey('app');
   const refused = async () => (await key.ask('hi')).text.includes('M204');
 

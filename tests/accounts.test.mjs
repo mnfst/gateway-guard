@@ -23,13 +23,14 @@ describe('Keys, accounts and privacy', { concurrency: true }, () => {
     await key.ask('hi');
     await key.log();
 
-    const stranger = await gateway.signUp({
-      name: 'Stranger',
-      email: 'stranger@example.com',
-      password: 'stranger-password',
-    });
-    assert.deepEqual((await stranger.api('GET', '/agents')).agents, []);
-    assert.deepEqual((await stranger.api('GET', '/messages?range=24h')).items, []);
+    const stranger = await gateway.signUp('stranger');
+    const theirs = await stranger.firstKey('theirs');
+    await theirs.ask('hi');
+    await theirs.log();
+
+    const names = (list) => list.map(({ agent_name }) => agent_name);
+    assert.deepEqual(names((await stranger.api('GET', '/agents')).agents), ['theirs']);
+    assert.deepEqual(names((await stranger.api('GET', '/messages?range=24h')).items), ['theirs']);
     const { cookie } = stranger;
     const secret = await gateway.call('GET', '/api/v1/agents/private/key', { cookie });
     assert.equal(secret.status, 404);

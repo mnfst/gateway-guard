@@ -52,7 +52,9 @@ describe('Requests', { concurrency: true }, () => {
       messages: [{ role: 'user', content: USE_A_TOOL }],
       tools: [{ ...weather, input_schema: schema }],
     });
+    assert.equal(anthropic.status, 200, `/v1/messages answered ${anthropic.text}`);
     const use = anthropic.json.content.find(({ type }) => type === 'tool_use');
+    assert.ok(use, 'the answer has no tool call');
     assert.equal(use.name, 'get_weather');
     assert.deepEqual(use.input, { city: 'Paris' });
     assert.equal(anthropic.json.stop_reason, 'tool_use');

@@ -60,11 +60,12 @@ describe('CLI and MCP', { concurrency: true }, () => {
       headers: { accept: 'application/json, text/event-stream' },
     });
     assert.equal(answer.status, 401);
-    const [, metadata] = answer.headers
-      .get('www-authenticate')
-      .match(/resource_metadata="([^"]+)"/);
-    const { json } = await gateway.call('GET', new URL(metadata).pathname);
-    assert.equal(json.resource, `${gateway.url}/api/v1/mcp`);
+    const [, metadata] =
+      /resource_metadata="([^"]+)"/.exec(answer.headers.get('www-authenticate')) ?? [];
+    assert.ok(metadata, 'the answer does not say where to sign in');
+    const { status, json } = await gateway.call('GET', new URL(metadata).pathname);
+    assert.equal(status, 200);
+    assert.equal(json?.resource, `${gateway.url}/api/v1/mcp`);
     assert.ok(json.authorization_servers.length, 'no server to sign in with');
   });
 });

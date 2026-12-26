@@ -11,7 +11,7 @@ describe('Requests', { concurrency: true }, () => {
     assert.equal((await key.ask('hello from my app')).reply, 'pong from openai/gpt-4o');
 
     const [sent] = await gateway.received('hello from my app');
-    assert.equal(sent.auth, `Bearer ${OPENAI_KEY}`);
+    assert.equal(sent.auth, `Bearer ${OPENAI_KEY}`, 'the provider received another key');
     assert.equal(sent.body.model, 'gpt-4o');
   });
 
@@ -52,7 +52,9 @@ describe('Requests', { concurrency: true }, () => {
       messages: [{ role: 'user', content: USE_A_TOOL }],
       tools: [{ ...weather, input_schema: schema }],
     });
+    assert.equal(anthropic.status, 200, `/v1/messages answered ${anthropic.text}`);
     const use = anthropic.json.content.find(({ type }) => type === 'tool_use');
+    assert.ok(use, 'the answer has no tool call');
     assert.equal(use.name, 'get_weather');
     assert.deepEqual(use.input, { city: 'Paris' });
     assert.equal(anthropic.json.stop_reason, 'tool_use');

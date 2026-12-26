@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { BOGUS_PARAM, EVERYONE_DOWN, OPENAI_DOWN, PLAN_USED_UP } from '../fakes/words.mjs';
-import { CLAUDE, CLAUDE_SUBSCRIPTION, GPT, GPT_MINI } from '../lib/providers.mjs';
+import { CLAUDE, CLAUDE_PLAN, CLAUDE_SUBSCRIPTION, GPT, GPT_MINI } from '../lib/providers.mjs';
 import { gateway, owner } from '../lib/shared.mjs';
-import { subscriptionRoute } from '../lib/subscription.mjs';
 
 describe('Routing', { concurrency: true }, () => {
   test('OpenAI is down: Claude answers, and the log shows both attempts', async () => {
@@ -18,9 +17,11 @@ describe('Routing', { concurrency: true }, () => {
   });
 
   test('Subscription limit reached: the fallback model answers with its API key', async () => {
-    const key = await owner.readyKey('plan-limit');
+    // Another account: the owner may be connecting the same subscription right now.
+    const subscriber = await gateway.signUp('subscriber');
+    const key = await subscriber.firstKey('plan-limit');
     await key.connect('anthropic', CLAUDE_SUBSCRIPTION, 'subscription');
-    await key.useModel(await subscriptionRoute(key));
+    await key.useModel(CLAUDE_PLAN);
     await key.fallBackTo(GPT);
     assert.equal((await key.ask(PLAN_USED_UP)).reply, 'pong from openai/gpt-4o');
   });

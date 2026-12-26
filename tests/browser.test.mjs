@@ -29,7 +29,7 @@ describe('A new user, in a real browser', () => {
       return await action();
     } catch (error) {
       await page.screenshot({ path: join(GUARD_RUN_DIR, 'browser.png') });
-      throw new Error(`could not ${name}: ${error.message.split('\n')[0]}`, { cause: error });
+      throw new Error(`could not ${name}`, { cause: error });
     }
   }
 
@@ -77,7 +77,12 @@ describe('A new user, in a real browser', () => {
       await page.goto('/keys/my-app/routing');
       const pick = /(add|select|choose|change|pick).*model/i;
       await page.getByRole('button', { name: pick }).first().click();
+      const anotherModel = dialog()
+        .getByText(/gpt-4\.1/i)
+        .first();
+      await anotherModel.waitFor();
       await page.getByPlaceholder(/search models/i).fill('4o mini');
+      await anotherModel.waitFor({ state: 'hidden' });
       await dialog()
         .getByText(/gpt-4o mini/i)
         .first()

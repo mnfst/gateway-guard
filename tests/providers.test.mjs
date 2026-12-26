@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { CLAUDE_KEY, CLAUDE_SUBSCRIPTION, OPENAI_KEY } from '../lib/providers.mjs';
+import { CLAUDE_KEY, CLAUDE_PLAN, CLAUDE_SUBSCRIPTION, OPENAI_KEY } from '../lib/providers.mjs';
 import { gateway, owner } from '../lib/shared.mjs';
-import { subscriptionRoute } from '../lib/subscription.mjs';
 
 describe('Providers and models', { concurrency: true }, () => {
   test("Model list: it shows auto and the connected providers' models, with the right price for gpt-4o", async () => {
@@ -21,11 +20,12 @@ describe('Providers and models', { concurrency: true }, () => {
   test('Claude subscription: the request uses the subscription token and costs $0', async () => {
     const key = await owner.createKey('subscription');
     await key.connect('anthropic', CLAUDE_SUBSCRIPTION, 'subscription');
-    await key.useModel(await subscriptionRoute(key));
-    assert.match((await key.ask('paid by my plan')).reply, /^pong from anthropic/);
+    await key.useModel(CLAUDE_PLAN);
+    const { reply } = await key.ask('paid by my plan');
+    assert.equal(reply, 'pong from anthropic/claude-sonnet-5-5');
 
     const [sent] = await gateway.received('paid by my plan');
-    assert.equal(sent.auth, `Bearer ${CLAUDE_SUBSCRIPTION}`);
+    assert.equal(sent.auth, `Bearer ${CLAUDE_SUBSCRIPTION}`, 'Claude received another credential');
     const [request] = await key.log();
     assert.equal(request.auth_type, 'subscription');
     assert.equal(Number(request.cost), 0);
@@ -57,7 +57,7 @@ describe('Providers and models', { concurrency: true }, () => {
     assert.equal((await key.ask('hello my model')).reply, 'pong from my-llm/my-model');
 
     const [sent] = await gateway.received('hello my model');
-    assert.equal(sent.auth, 'Bearer my-llm-key');
+    assert.equal(sent.auth, 'Bearer my-llm-key', 'the provider received another key');
     const [request] = await key.log();
     assert.equal(Number(request.cost), 0.002); // 1,000 tokens at $1 and 500 at $2, per million
   });

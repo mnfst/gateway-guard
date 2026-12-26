@@ -1,15 +1,19 @@
 // A node:test reporter: one short page that says which key features work.
-import { inspect } from 'node:util';
+import { inspect, stripVTControlCharacters } from 'node:util';
 
 /** "Exact cost: 1,000 tokens…" becomes "**Exact cost:** 1,000 tokens…". */
 const title = ({ name }) => name.replace(/^([^:]+:)/, '**$1**');
 
+/** What an error says, followed by what caused it. */
+function explain({ message, generatedMessage, actual, expected, cause }) {
+  const text = generatedMessage ? `got ${inspect(actual)}, expected ${inspect(expected)}` : message;
+  return cause?.message ? `${text}: ${explain(cause)}` : text;
+}
+
 /** Why a test failed, on one line. */
 function reason({ details }) {
   const error = details.error.cause?.message ? details.error.cause : details.error;
-  const text = error.generatedMessage
-    ? `got ${inspect(error.actual)}, expected ${inspect(error.expected)}`
-    : error.message;
+  const text = stripVTControlCharacters(explain(error));
   return text.replaceAll('`', "'").replace(/\s+/g, ' ').slice(0, 300);
 }
 

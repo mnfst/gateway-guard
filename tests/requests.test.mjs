@@ -11,7 +11,7 @@ describe('Requests', { concurrency: true }, () => {
     assert.equal((await key.ask('hello from my app')).reply, 'pong from openai/gpt-4o');
 
     const [sent] = await gateway.received('hello from my app');
-    assert.equal(sent.auth, `Bearer ${OPENAI_KEY}`);
+    assert.equal(sent.auth, `Bearer ${OPENAI_KEY}`, 'the provider received another key');
     assert.equal(sent.body.model, 'gpt-4o');
   });
 

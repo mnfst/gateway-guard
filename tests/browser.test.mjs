@@ -29,7 +29,7 @@ describe('A new user, in a real browser', () => {
       return await action();
     } catch (error) {
       await page.screenshot({ path: join(GUARD_RUN_DIR, 'browser.png') });
-      throw new Error(`could not ${name}: ${error.message.split('\n')[0]}`, { cause: error });
+      throw new Error(`could not ${name}`, { cause: error });
     }
   }
 

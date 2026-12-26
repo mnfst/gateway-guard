@@ -28,7 +28,7 @@ test('Upgrade from an earlier release: login, keys, providers, fallbacks, budget
   const sameKey = new Key(after, key.name, key.secret);
   assert.equal((await sameKey.ask('after the upgrade')).reply, 'pong from openai/gpt-4o');
   const [sent] = await gateway.received('after the upgrade');
-  assert.equal(sent.auth, `Bearer ${OPENAI_KEY}`);
+  assert.equal(sent.auth, `Bearer ${OPENAI_KEY}`, 'the provider received another key');
   assert.match((await sameKey.ask(OPENAI_DOWN)).reply, /^pong from anthropic/);
 
   const [rule] = await after.api('GET', `/notifications?agent_name=${key.name}`);

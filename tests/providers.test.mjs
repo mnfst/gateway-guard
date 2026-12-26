@@ -25,7 +25,7 @@ describe('Providers and models', { concurrency: true }, () => {
     assert.equal(reply, 'pong from anthropic/claude-sonnet-5-5');
 
     const [sent] = await gateway.received('paid by my plan');
-    assert.equal(sent.auth, `Bearer ${CLAUDE_SUBSCRIPTION}`);
+    assert.equal(sent.auth, `Bearer ${CLAUDE_SUBSCRIPTION}`, 'Claude received another credential');
     const [request] = await key.log();
     assert.equal(request.auth_type, 'subscription');
     assert.equal(Number(request.cost), 0);
@@ -57,7 +57,7 @@ describe('Providers and models', { concurrency: true }, () => {
     assert.equal((await key.ask('hello my model')).reply, 'pong from my-llm/my-model');
 
     const [sent] = await gateway.received('hello my model');
-    assert.equal(sent.auth, 'Bearer my-llm-key');
+    assert.equal(sent.auth, 'Bearer my-llm-key', 'the provider received another key');
     const [request] = await key.log();
     assert.equal(Number(request.cost), 0.002); // 1,000 tokens at $1 and 500 at $2, per million
   });

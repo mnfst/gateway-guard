@@ -1,0 +1,84 @@
+# One gateway on a fresh database, with no internet access.
+# `world` plays every outside service the gateway calls, and is the only way in.
+services:
+  app:
+    image: ${IMAGE}
+    read_only: true
+    mem_limit: 1g
+    tmpfs:
+      - /tmp
+      - /data:uid=65532
+    networks: [sealed]
+    depends_on:
+      db: { condition: service_healthy }
+      world: { condition: service_started }
+    healthcheck:
+      # The image has its own check. This only runs it often while the gateway starts.
+      start_period: 90s
+      start_interval: 500ms
+    volumes:
+      - ${RUN_DIR}/cert.pem:/guard/cert.pem:ro
+    environment:
+      NODE_ENV: production
+      NO_COLOR: '1'
+      NODE_EXTRA_CA_CERTS: /guard/cert.pem
+      PORT: '2099'
+      BIND_ADDRESS: 0.0.0.0
+      MANIFEST_MODE: selfhosted
+      DATABASE_URL: postgresql://manifest:manifest@db:5432/manifest
+      BETTER_AUTH_SECRET: only-used-by-tests-0123456789-abcdef
+      BETTER_AUTH_URL: http://localhost:${GATEWAY_PORT}
+      SIGNUPS_ENABLED: 'true'
+      OLLAMA_HOST: http://ollama:11434
+      MANIFEST_TELEMETRY_DISABLED: '1'
+      MANIFEST_UPDATE_CHECK_DISABLED: '1'
+      # All the tests run at once, from one address and mostly from one account.
+      THROTTLE_LIMIT: '100000'
+      MANIFEST_RATE_MAX_REQUESTS: '100000'
+      MANIFEST_IP_RATE_MAX_REQUESTS: '100000'
+      MANIFEST_CONCURRENCY_MAX: '1000'
+
+  db:
+    image: postgres:16-alpine
+    command: -c fsync=off
+    tmpfs: /var/lib/postgresql/data
+    networks: [sealed]
+    environment:
+      POSTGRES_USER: manifest
+      POSTGRES_PASSWORD: manifest
+      POSTGRES_DB: manifest
+    healthcheck:
+      # Over TCP: while Postgres creates the database it only answers on its socket.
+      test: pg_isready -h 127.0.0.1 -U manifest
+      interval: 500ms
+      retries: 60
+
+  world:
+    image: node:24-alpine
+    command: node /guard/fakes/server.mjs
+    init: true
+    volumes:
+      - ../fakes:/guard/fakes:ro
+      - ${RUN_DIR}:/guard/run:ro
+    ports:
+      - 127.0.0.1:${GATEWAY_PORT}:2099
+      - 127.0.0.1:${FAKES_PORT}:9000
+    networks:
+      default:
+      sealed:
+        aliases:
+          - api.openai.com
+          - api.anthropic.com
+          - api.deepseek.com
+          - api.resend.com
+          - api.stripe.com
+          - autofix.manifest.build
+          - manifest.build
+          - modelparams.dev
+          - openrouter.ai
+          - ollama
+          - my-llm
+
+networks:
+  sealed:
+    internal: true

@@ -1,0 +1,27 @@
+{
+  "name": "gateway-guard",
+  "private": true,
+  "description": "Key feature tests for Manifest LLM Gateway, kept outside its repository",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node run.mjs",
+    "lint": "eslint --max-warnings 0 . && prettier --check .",
+    "format": "prettier --write .",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "mnfst-gateway-cli": "6.35.2",
+    "playwright-core": "1.66.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
+    "prettier": "^3.10.3"
+  }
+}

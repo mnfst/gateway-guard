@@ -22,7 +22,10 @@ Open the run: its summary page lists the broken features, and its artifact has t
 
 - **The feature broke by accident:** fix the gateway, not the test.
 - **The feature changed on purpose:** the test changes here first, then re-run the check on the
-  pull request.
+  pull request. The new test is red here until the next release, which is expected: the maintainer
+  merges it with GitHub's "bypass rules" option.
+
+Nobody else can merge here without the maintainer's approval, administrators included.
 
 ## The tests
 

@@ -5,7 +5,8 @@ gateway's pull requests are written by agents, so the tests are kept out of thei
 
 - **Never change, skip or loosen a test to make a gateway pull request pass.** Fix the gateway. If
   the feature changed on purpose, say so and let the maintainer (`brunobuddy`) decide.
-- **Only the maintainer merges here.**
+- **Only the maintainer merges here.** Open the pull request and stop: never merge it yourself, and
+  never use `gh pr merge --admin`.
 - **Stay outside.** No import from the gateway, no reading of its database. If a user or an app
   cannot see it, it is not tested here.
 - **Key features only.** Details belong in the gateway's own tests. This list must stay short

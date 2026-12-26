@@ -65,7 +65,7 @@ describe('CLI and MCP', { concurrency: true }, () => {
     assert.ok(metadata, 'the answer does not say where to sign in');
     const { status, json } = await gateway.call('GET', new URL(metadata).pathname);
     assert.equal(status, 200);
-    assert.equal(json.resource, `${gateway.url}/api/v1/mcp`);
+    assert.equal(json?.resource, `${gateway.url}/api/v1/mcp`);
     assert.ok(json.authorization_servers.length, 'no server to sign in with');
   });
 });

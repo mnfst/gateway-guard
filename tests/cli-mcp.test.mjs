@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { once } from 'node:events';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { text } from 'node:stream/consumers';
-import { fileURLToPath } from 'node:url';
 import { describe, test } from 'node:test';
 import { gateway, owner } from '../lib/shared.mjs';
-
-const CLI = fileURLToPath(import.meta.resolve('mnfst-gateway-cli/bin/mnfst.js'));
+import { mnfst } from '../stack/cli.mjs';
 
 /** What `mnfst login` does with the browser: the signed-in user approves, the CLI gets a token. */
 async function cliToken() {
@@ -23,35 +18,15 @@ async function cliToken() {
   return json.token;
 }
 
-/** Runs the published CLI with its own empty home, and returns what it printed. */
-async function mnfst(home, args, input = '') {
-  const env = {
-    PATH: process.env.PATH,
-    HOME: home,
-    XDG_CONFIG_HOME: home,
-    MANIFEST_URL: gateway.url,
-    MANIFEST_TELEMETRY_DISABLED: '1',
-  };
-  const cli = spawn(process.execPath, [CLI, ...args], { env });
-  cli.stdin.end(input);
-  const [output, errors] = await Promise.all([
-    text(cli.stdout),
-    text(cli.stderr),
-    once(cli, 'close'),
-  ]);
-  assert.equal(cli.exitCode, 0, `mnfst ${args.join(' ')} failed: ${errors || output}`);
-  return output;
-}
-
 describe('CLI and MCP', { concurrency: true }, () => {
-  test('Published mnfst CLI: log in, create a key, list keys', async () => {
+  test('mnfst CLI: log in, create a key, list keys', async () => {
     const home = mkdtempSync(join(process.env.GUARD_RUN_DIR, 'cli-'));
     const keyFile = join(home, 'key');
-    await mnfst(home, ['login', '--token-stdin'], await cliToken());
+    await mnfst(gateway.url, home, ['login', '--token-stdin'], await cliToken());
     const create = ['agent', 'create', '--name', 'from-cli', '--platform', 'openai-sdk'];
-    await mnfst(home, [...create, '--key-file', keyFile]);
+    await mnfst(gateway.url, home, [...create, '--key-file', keyFile]);
     assert.match(readFileSync(keyFile, 'utf8'), /mnfst_/);
-    assert.match(await mnfst(home, ['agent', 'list']), /from-cli/);
+    assert.match(await mnfst(gateway.url, home, ['agent', 'list']), /from-cli/);
   });
 
   test("MCP: a client that isn't signed in is told how to sign in", async () => {

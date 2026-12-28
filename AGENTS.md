@@ -19,6 +19,8 @@ How a run works: `run.mjs` starts one gateway with Docker Compose (`stack/`) and
 then runs every file of `tests/` at once. The upgrade and cloud tests start their own gateway.
 `fakes/` answers for every outside service and keeps the calls it received, so a test can check
 what really left the gateway. Words like `OPENAI_DOWN` in a prompt (`fakes/words.mjs`) make a fake
-provider fail.
+provider fail. Browser tests get a second try (`lib/browser.mjs`), because Docker can cut Chrome's
+connections; nothing else is retried. The CLI is built from the pull request's source when it sits in
+`../gateway`, as in the gateway's CI (`stack/cli.mjs`); otherwise the published one runs.
 
 Before a pull request: `npm run lint`, then `npm test`.

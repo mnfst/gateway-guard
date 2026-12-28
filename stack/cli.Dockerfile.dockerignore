@@ -1,0 +1,4 @@
+# Replaces the gateway's own .dockerignore, which leaves out a file the CLI needs.
+**/node_modules
+**/dist
+.git

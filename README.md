@@ -34,6 +34,7 @@ Each title says what must be true.
 | File                                             | Key features                                                  |
 | ------------------------------------------------ | ------------------------------------------------------------- |
 | [`browser.test.mjs`](tests/browser.test.mjs)     | A new user's first minutes, from sign-up to the first request |
+| [`pages.test.mjs`](tests/pages.test.mjs)         | Every other dashboard page opens                              |
 | [`requests.test.mjs`](tests/requests.test.mjs)   | The three API formats, streaming, tools, errors               |
 | [`providers.test.mjs`](tests/providers.test.mjs) | API keys, subscriptions, local and custom models, prices      |
 | [`routing.test.mjs`](tests/routing.test.mjs)     | Fallbacks, custom routes, Autofix                             |
@@ -41,7 +42,7 @@ Each title says what must be true.
 | [`accounts.test.mjs`](tests/accounts.test.mjs)   | Keys, isolation between accounts, access, recording           |
 | [`upgrade.test.mjs`](tests/upgrade.test.mjs)     | Nothing is lost when a release is upgraded                    |
 | [`cloud.test.mjs`](tests/cloud.test.mjs)         | Manifest Cloud asks for a subscription                        |
-| [`cli-mcp.test.mjs`](tests/cli-mcp.test.mjs)     | The published CLI, the MCP server                             |
+| [`cli-mcp.test.mjs`](tests/cli-mcp.test.mjs)     | The CLI of the pull request, the MCP server                   |
 
 ## Run them
 
@@ -52,4 +53,5 @@ npm ci
 npm test                                          # the latest release
 npm test -- my-image:tag                          # any image
 npm test -- my-image:tag tests/costs.test.mjs     # only some of the tests
+GATEWAY_SOURCE=../llm-gateway npm test -- my-image:tag   # with the CLI built from this source
 ```

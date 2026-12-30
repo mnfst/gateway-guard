@@ -27,7 +27,7 @@ async function run(command, args, { input = '', env = process.env } = {}) {
 /** Returns what starts the CLI with only `home` and `env`. */
 async function prepare() {
   if (!isCandidate) {
-    const bin = fileURLToPath(import.meta.resolve('mnfst-gateway-cli/bin/mnfst.js'));
+    const bin = fileURLToPath(import.meta.resolve('manifest/bin/mnfst.js'));
     return () => [process.execPath, bin];
   }
   // The host's network, here and below: a new one would disturb Chrome.

@@ -10,8 +10,9 @@ const SIGNED_IN = {
   '/overview': 'Overview',
   '/messages': 'Requests',
   '/playground': 'Playground',
-  '/providers/subscriptions': 'Supported subscription providers',
-  '/providers/local': 'Supported local providers',
+  // The provider pages became the Models page in 6.38: their addresses lead to it.
+  '/providers/subscriptions': /^(Supported subscription providers|Models)$/,
+  '/providers/local': /^(Supported local providers|Models)$/,
   '/integrations/mcp': 'MCP server',
   '/integrations/cli': 'CLI',
   '/keys/pages/settings': 'Autofix',

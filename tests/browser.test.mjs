@@ -72,7 +72,16 @@ describe('A new user, in a real browser', () => {
       await page.goto('/providers/usage-based');
       const name = page.getByText('OpenAI', { exact: true }).first();
       const card = name.locator('xpath=ancestor::*[.//button[normalize-space()="Connect"]][1]');
-      await button('Connect', card).click();
+      // Up to 6.37 each provider has a card. Since 6.38 one is added from the Models page.
+      const add = button('+ Add');
+      await button('Connect', card).or(add).first().waitFor();
+      if (await add.isVisible()) {
+        await add.click();
+        const paid = dialog().getByRole('region', { name: 'Pay per use' });
+        await paid.getByRole('button', { name: /^OpenAI/ }).click();
+      } else {
+        await button('Connect', card).click();
+      }
       await page.getByLabel('OpenAI API key').fill(OPENAI_KEY);
       await save(button('Connect', dialog()), '/providers');
     });
